@@ -1,0 +1,9 @@
+/* Match the homepage's centered container and header placement. */
+header.shared-site-header{position:static;display:block;width:100%;margin:0;padding:0;border:0;background:#faf9f4;color:#1b1e24;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.7}
+header.shared-site-header .shared-header-inner{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:24px;width:calc(100% - 48px);max-width:1072px;margin:0 auto;padding:24px 0;border-bottom:1px solid #dad4c4}
+header.shared-site-header a.shared-site-brand{color:#1b1e24;font:inherit;font-weight:750;text-decoration:none;white-space:nowrap}
+header.shared-site-header nav.shared-site-nav{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:24px;margin:0;padding:0;font:inherit;letter-spacing:normal}
+header.shared-site-header nav.shared-site-nav a{display:inline-block;margin:0;padding:0;color:#22408a;text-decoration:none;font:inherit}
+header.shared-site-header a:hover{text-decoration:underline}
+header.shared-site-header a:focus-visible{outline:3px solid #22408a;outline-offset:5px}
+@media(max-width:600px){header.shared-site-header .shared-header-inner{align-items:flex-start;flex-direction:column}header.shared-site-header nav.shared-site-nav{justify-content:flex-start;gap:18px}}

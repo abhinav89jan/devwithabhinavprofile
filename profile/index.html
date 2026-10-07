@@ -287,18 +287,18 @@
     nav.site a{ margin-left:0; margin-right:18px; }
   }
 </style>
-</head>
+<link rel="icon" type="image/png" href="../assets/images/logo.png"><link rel="apple-touch-icon" href="../assets/images/logo.png"><link rel="stylesheet" href="../assets/css/logo.css"><link rel="stylesheet" href="../assets/css/navigation.css"></head>
 <body>
 
-<header class="site">
-  <div class="brand">Dev<span>With</span>Abhinav</div>
-  <nav class="site">
+<header class="shared-site-header"><div class="shared-header-inner">
+  <a class="shared-site-brand" href="../"><img class="site-logo" src="../assets/images/logo.png" alt="" width="44" height="44">DevWithAbhinav</a>
+  <nav class="shared-site-nav" aria-label="Main navigation"><a href="../">Home</a>
     <a href="#work">Experience</a>
     <a href="#ai">AI Engineering</a>
     <a href="#skills">Skills</a>
     <a href="#contact">Contact</a>
   </nav>
-</header>
+</div></header>
 
 <div class="wrap">
 
@@ -447,7 +447,7 @@
     </div>
     <div class="project-block">
       <span class="status">in progress · phase 6 of 7</span>
-      <h3>Agentic .NET Assistant</h3>
+      <h3><a href="../projects/MAF-Project-Details.html">Agentic .NET Assistant</a></h3>
       <p>A structured, phase-by-phase build covering the full AI agent lifecycle in .NET — from a raw LLM call to a production-shaped agent service — using Microsoft Agent Framework (MAF). Runs on the Gemini API via a community IChatClient adapter, so the whole build needs no Azure or OpenAI subscription.</p>
       <ul>
         <li><strong>Foundations —</strong> a console app calling <code>IChatClient.GetResponseAsync</code> directly against Gemini with token-by-token streaming, before bringing in any framework, to understand the raw mechanics first.</li>
@@ -478,17 +478,17 @@
       <h2>Blog</h2>
     </div>
     <div class="project-block">
-      <h3><a href="ai-system-design.html">AI System Design Concepts</a></h3>
+      <h3><a href="../blog/ai-system-design.html">AI System Design Concepts</a></h3>
       <p>A Principal Architect's playbook for taking AI/LLM systems from discovery to steady-state operations — 7 phases, from feasibility and scoping through agentic orchestration, guardrails, LLMOps, and observability, closed out with a full capstone walkthrough.</p>
       <p style="margin-top:16px;">
-        <a href="ai-system-design.html">Read the full breakdown &rarr;</a>
+        <a href="../blog/ai-system-design.html">Read the full breakdown &rarr;</a>
       </p>
     </div>
     <div class="project-block">
-      <h3><a href="production-execution-lifecycle.html">The Complete Production Execution Lifecycle</a></h3>
+      <h3><a href="../blog/production-execution-lifecycle.html">The Complete Production Execution Lifecycle</a></h3>
       <p>A hybrid GenAI + Agentic AI reference — the exact tool for every step of a production system, from offline ingestion, vector indexing, and fine-tuning through runtime security, caching, retrieval orchestration, model serving, and post-execution guardrails and observability. 7 phases, 13 steps, 60+ tools mapped to when to reach for each.</p>
       <p style="margin-top:16px;">
-        <a href="production-execution-lifecycle.html">Read the full breakdown &rarr;</a>
+        <a href="../blog/production-execution-lifecycle.html">Read the full breakdown &rarr;</a>
       </p>
     </div>
   </section>

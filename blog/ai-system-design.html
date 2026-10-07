@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI System Design &amp; SDLC — Redesign Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --paper: #F3F4F0;
+    --paper-raised: #FFFFFE;
+    --grid-line: #DEDDD2;
+    --rule: #C9C7BA;
+    --ink: #1A2333;
+    --body: #333B4A;
+    --muted: #6B7280;
+    --signal: #0E6E77;
+    --signal-ink: #0A5259;
+    --warn: #A34A08;
+    --warn-bg: #FBF0E4;
+    --signal-bg: #E7F1F0;
+    --chip-bg: #ECEAE0;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --paper: #12161D; --paper-raised: #171C24; --grid-line: #232A35; --rule: #2B323F;
+      --ink: #EDEFF3; --body: #C6CCD6; --muted: #8892A0; --signal: #35B7B0; --signal-ink: #6ED4CD;
+      --warn: #E08A3F; --warn-bg: #241C13; --signal-bg: #12262A; --chip-bg: #1D222B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12161D; --paper-raised: #171C24; --grid-line: #232A35; --rule: #2B323F;
+    --ink: #EDEFF3; --body: #C6CCD6; --muted: #8892A0; --signal: #35B7B0; --signal-ink: #6ED4CD;
+    --warn: #E08A3F; --warn-bg: #241C13; --signal-bg: #12262A; --chip-bg: #1D222B;
+  }
+  html { scroll-padding-top: 70px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      linear-gradient(var(--paper), var(--paper)),
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 40px);
+    background-color: var(--paper);
+    color: var(--body);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--signal-ink); }
+
+  .topbar {
+    position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 24px; padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
+  }
+  .brand { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--ink);
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brand .mark { width: 18px; height: 18px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-size: 10px; font-family: var(--font-mono); flex-shrink: 0; }
+  .mockup-tag { font-family: var(--font-mono); font-size: 11px; color: var(--warn); border: 1px solid var(--warn); padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
+
+  .shell { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 76px minmax(0,1fr); }
+  .rail {
+    padding: 48px 0 40px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    border-right: 1px solid var(--rule); position: sticky; top: 64px; align-self: start;
+    max-height: calc(100vh - 64px); overflow-y: auto;
+  }
+  .rail a { text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
+  .rail .lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .rail a.active .lbl { color: var(--signal-ink); font-weight: 500; }
+  .rail .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--rule); background: transparent; }
+  .rail a.active .dot { background: var(--signal); border-color: var(--signal); width: 10px; height: 10px; }
+  .rail .cs-mk { width: 8px; height: 8px; border: 1.5px solid var(--rule); background: transparent; }
+  .rail a.active .cs-mk { background: var(--warn); border-color: var(--warn); }
+  .rail .track { width: 1px; flex: none; height: 14px; background: var(--rule); }
+
+  main { padding: 0 32px 40px; min-width: 0; }
+  .col { max-width: 700px; margin: 0 auto; }
+
+  section.phase { padding-top: 64px; scroll-margin-top: 64px; }
+  section.phase:first-of-type { padding-top: 48px; }
+
+  .eyebrow-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .phase-ghost { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--signal); }
+  .phase-ghost.cs { color: var(--warn); }
+  h1.title { font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.14; color: var(--ink); margin: 0 0 16px; max-width: 15ch; letter-spacing: -0.01em; }
+  .lede { font-size: 18.5px; line-height: 1.6; color: var(--body); margin: 0 0 26px; max-width: 62ch; }
+
+  .gist { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-start; padding: 18px 20px; background: var(--signal-bg); border: 1px solid color-mix(in srgb, var(--signal) 35%, var(--rule)); border-radius: 2px; margin-bottom: 38px; }
+  .gist-label { font-family: var(--font-mono); font-size: 11px; color: var(--signal-ink); flex-basis: 100%; margin-bottom: 2px; }
+  .gist-line { font-family: var(--font-body); font-style: italic; font-size: 16px; color: var(--ink); flex: 1 1 260px; margin: 0; }
+  .stat-row { display: flex; gap: 22px; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat b { font-family: var(--font-display); font-size: 19px; color: var(--ink); }
+  .stat span { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+  h2.section { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); display: flex; align-items: center; gap: 12px; margin: 48px 0 18px; }
+  h2.section::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+  p { margin: 0 0 16px; max-width: 66ch; }
+  strong { color: var(--ink); font-weight: 600; }
+
+  .card { border-left: 3px solid var(--signal); padding: 2px 0 2px 20px; margin: 0 0 22px; }
+  .card h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+  .card p { margin-bottom: 0; font-size: 15.5px; }
+
+  figure.diagram { margin: 30px 0 36px; border: 1px solid var(--rule); background: var(--paper-raised); border-radius: 2px; overflow: hidden; }
+  figure.diagram .fig-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  figure.diagram svg { display: block; width: 100%; height: auto; }
+  figcaption { padding: 12px 16px 16px; font-size: 13.5px; color: var(--muted); font-style: italic; }
+
+  .tool-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 6px; }
+  .tool-item { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .tool-chip { font-family: var(--font-mono); font-size: 12px; color: var(--signal-ink); background: var(--chip-bg); padding: 3px 9px; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
+  .tool-item p { margin: 0; font-size: 15px; }
+
+  .warn-card { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--rule)); background: var(--warn-bg); border-radius: 2px; padding: 16px 20px; margin-bottom: 16px; }
+  .warn-card h3 { font-family: var(--font-display); font-size: 14.5px; font-weight: 600; color: var(--warn); margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .warn-card h3 .mk { width: 6px; height: 6px; background: var(--warn); border-radius: 50%; flex-shrink: 0; }
+  .warn-card p { margin: 0; font-size: 15px; }
+
+  .throughline { margin: 30px 0 0; padding: 16px 20px; border-top: 1px dashed var(--rule); border-bottom: 1px dashed var(--rule); font-size: 15px; font-style: italic; color: var(--muted); }
+
+  .phase-end { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .phase-end .next { font-family: var(--font-mono); font-size: 12.5px; }
+
+  /* capstone specific */
+  .cs-map { display: grid; grid-template-columns: 56px 1fr; gap: 4px 16px; margin: 8px 0 30px; }
+  .cs-map .p { font-family: var(--font-mono); font-size: 12px; color: var(--warn); padding-top: 3px; }
+  .cs-map .d { font-size: 15px; padding-bottom: 14px; border-bottom: 1px solid var(--grid-line); margin-bottom: 4px; }
+  .cs-map .d strong { color: var(--ink); }
+
+  .schematic { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 2px; overflow-x: auto; margin: 30px 0 36px; }
+  .schematic .fig-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .schematic pre { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--body); padding: 20px 24px; margin: 0; white-space: pre; }
+  .schematic .cap { padding: 4px 16px 16px; font-size: 13.5px; color: var(--muted); font-style: italic; }
+
+  footer.pagefoot { max-width: 700px; margin: 60px auto 0; padding: 24px 0 60px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); text-align: center; }
+
+  /* author credibility strip */
+  .author-strip { max-width: 1120px; margin: 0 auto; padding: 18px 32px; border-bottom: 1px solid var(--rule); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .author-strip .avatar { width: 40px; height: 40px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink); flex-shrink: 0; background: var(--paper-raised); }
+  .author-strip .who { display: flex; flex-direction: column; gap: 1px; margin-right: auto; }
+  .author-strip .who .name { font-family: var(--font-display); font-weight: 600; font-size: 14.5px; color: var(--ink); }
+  .author-strip .who .role { font-family: var(--font-body); font-style: italic; font-size: 13.5px; color: var(--muted); }
+  .author-strip .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .author-strip .links a { font-family: var(--font-mono); font-size: 11.5px; color: var(--signal-ink); background: var(--chip-bg); padding: 4px 10px; border-radius: 3px; text-decoration: none; white-space: nowrap; }
+  .author-strip .links a:hover { background: var(--signal-bg); }
+  @media (max-width: 720px) { .author-strip { padding: 14px 16px; } .author-strip .who .role { display: none; } }
+
+  /* closing CTA */
+  .cta-block { max-width: 700px; margin: 48px auto 0; padding: 32px 28px; border: 1px solid var(--rule); background: var(--paper-raised); border-radius: 2px; position: relative; }
+  .cta-block::before { content: ""; position: absolute; top: -1px; left: 24px; width: 34px; height: 3px; background: var(--signal); }
+  .cta-block .cta-eyebrow { font-family: var(--font-mono); font-size: 11px; color: var(--signal-ink); margin-bottom: 10px; }
+  .cta-block h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); margin: 0 0 10px; }
+  .cta-block p { font-size: 15.5px; margin-bottom: 20px; max-width: 56ch; }
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .cta-row a.primary { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--paper); background: var(--signal); padding: 10px 18px; border-radius: 3px; text-decoration: none; }
+  .cta-row a.secondary { font-family: var(--font-mono); font-size: 12.5px; color: var(--signal-ink); background: var(--chip-bg); padding: 9px 14px; border-radius: 3px; text-decoration: none; }
+  .cta-row a.secondary:hover, .cta-row a.primary:hover { filter: brightness(1.05); }
+
+  @media (max-width: 720px) {
+    .shell { grid-template-columns: 34px minmax(0,1fr); }
+    .rail { padding: 30px 0 30px; gap: 8px; }
+    .rail .lbl { display: none; }
+    main { padding: 0 16px 40px; }
+    h1.title { max-width: none; }
+  }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+</style>
+<link rel="stylesheet" href="../assets/css/navigation.css">
+<link rel="icon" type="image/png" href="../assets/images/logo.png"><link rel="apple-touch-icon" href="../assets/images/logo.png"><link rel="stylesheet" href="../assets/css/logo.css"></head>
+<body><header class="shared-site-header"><div class="shared-header-inner"><a class="shared-site-brand" href="../"><img class="site-logo" src="../assets/images/logo.png" alt="" width="44" height="44"><span>DevWithAbhinav</span></a><nav class="shared-site-nav" aria-label="Main navigation"><a href="../">Home</a><a href="../#projects">Project</a><a href="../#blog">Blog</a></nav></div></header>
+
+<div class="author-strip">
+  <div class="avatar">AS</div>
+  <div class="who">
+    <span class="name">Abhinav Srivastava</span>
+    <span class="role">Lead Engineer · 12+ yrs enterprise .NET &amp; AWS · building AI agents with Microsoft Agent Framework</span>
+  </div>
+  <div class="links">
+    <a href="../profile/">full profile ↗</a>
+    <a href="mailto:devwithabhinav@gmail.com">email</a>
+    <a href="https://www.linkedin.com/in/abhinav-srivastava-27aaa072/">linkedin</a>
+    <a href="https://github.com/devwithabhinav">github</a>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="rail" aria-label="Phase navigation" id="rail">
+    <a href="#phase-1" class="phase-link" data-target="phase-1"><span class="dot"></span><span class="lbl">01</span></a>
+    <span class="track"></span>
+    <a href="#phase-2" class="phase-link" data-target="phase-2"><span class="dot"></span><span class="lbl">02</span></a>
+    <span class="track"></span>
+    <a href="#phase-3" class="phase-link" data-target="phase-3"><span class="dot"></span><span class="lbl">03</span></a>
+    <span class="track"></span>
+    <a href="#phase-4" class="phase-link" data-target="phase-4"><span class="dot"></span><span class="lbl">04</span></a>
+    <span class="track"></span>
+    <a href="#phase-5" class="phase-link" data-target="phase-5"><span class="dot"></span><span class="lbl">05</span></a>
+    <span class="track"></span>
+    <a href="#phase-6" class="phase-link" data-target="phase-6"><span class="dot"></span><span class="lbl">06</span></a>
+    <span class="track"></span>
+    <a href="#phase-7" class="phase-link" data-target="phase-7"><span class="dot"></span><span class="lbl">07</span></a>
+    <span class="track"></span>
+    <a href="#capstone" class="phase-link" data-target="capstone"><span class="cs-mk"></span><span class="lbl">CS</span></a>
+  </nav>
+
+  <main>
+    <div class="col">
+
+    <!-- ============ PHASE 1 ============ -->
+    <section class="phase" id="phase-1">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 01 / 07</span></div>
+      <h1 class="title">Requirements, Scoping &amp; Feasibility Analysis</h1>
+      <p class="lede">The single most expensive mistake in AI system design is applying a probabilistic engine to a deterministic problem — this phase exists to catch that before any architecture work starts.</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">Before drawing a single box, decide honestly whether this problem even needs an LLM — and write down the cost and latency numbers that will constrain every choice after this one.</p>
+        <div class="stat-row">
+          <div class="stat"><b>60–80%</b><span>cost cut from routing deterministic traffic away from the LLM</span></div>
+          <div class="stat"><b>3–5x</b><span>output tokens priced vs. input tokens</span></div>
+          <div class="stat"><b>2,580ms</b><span>example end-to-end latency budget, hop by hop</span></div>
+        </div>
+      </div>
+
+      <p>Most production AI failures trace back to skipping this phase — teams reach for an LLM because it's exciting, not because the problem demands probabilistic reasoning. Everything downstream — cost, latency, reliability — gets harder to fix later than to prevent here.</p>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>Deterministic vs. probabilistic classification</h3><p>Does this task have one correct, computable answer given the inputs? "What's this customer's account balance?" is a database query — deterministic. "Summarize this contract's risk clauses" has no single correct string — that's where LLMs earn their cost. Get it wrong either direction and the system either becomes an unreliable, expensive lookup table, or breaks the moment inputs vary from what was anticipated.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 1.1</span><span>deterministic / probabilistic gate</span></div>
+        <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing an incoming request splitting at a decision gate into a deterministic path routed to a rules engine, and a probabilistic path routed to an LLM call.">
+          <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--muted)"></path></marker></defs>
+          <rect x="20" y="40" width="140" height="40" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="90" y="65" text-anchor="middle" font-family="Space Grotesk" font-size="13" fill="var(--ink)">request</text>
+          <line x1="160" y1="60" x2="230" y2="60" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a1)"></line>
+          <polygon points="250,30 340,60 250,90 160,60" fill="var(--signal-bg)" stroke="var(--signal)" stroke-width="1.5"></polygon>
+          <text x="250" y="55" text-anchor="middle" font-family="Space Grotesk" font-size="12" font-weight="600" fill="var(--signal-ink)">one correct,</text>
+          <text x="250" y="70" text-anchor="middle" font-family="Space Grotesk" font-size="12" font-weight="600" fill="var(--signal-ink)">computable answer?</text>
+          <line x1="340" y1="60" x2="400" y2="60" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a1)"></line>
+          <text x="400" y="45" font-family="IBM Plex Mono" font-size="10" fill="var(--signal)">yes</text>
+          <rect x="440" y="20" width="220" height="52" rx="2" fill="var(--paper-raised)" stroke="var(--signal)" stroke-width="1.5"></rect>
+          <text x="550" y="42" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="var(--ink)">Rules engine / lookup</text>
+          <text x="550" y="60" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="var(--muted)">no LLM involved</text>
+          <line x1="370" y1="90" x2="430" y2="150" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a1)"></line>
+          <text x="380" y="130" font-family="IBM Plex Mono" font-size="10" fill="var(--warn)">no</text>
+          <rect x="440" y="140" width="220" height="52" rx="2" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"></rect>
+          <text x="550" y="162" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="var(--ink)">Model call (LLM)</text>
+          <text x="550" y="180" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="var(--muted)">genuinely ambiguous cases</text>
+        </svg>
+        <figcaption>The decision-tree gate: every request is classified before it's ever allowed to reach a model call.</figcaption>
+      </figure>
+
+      <div class="card"><h3>Token economics, ROI modeling &amp; NFRs</h3><p>What does one interaction cost — input plus output tokens (output runs 3–5x pricier) times expected volume? Does the system beat the alternative on cost? TTFT, throughput and latency budget need to be derived from real user expectations before architecture decisions get made — a 500ms budget eliminates most multi-hop agentic RAG designs before a box gets drawn.</p></div>
+
+      <h2 class="section">system components &amp; topologies</h2>
+      <div class="card"><h3>The latency budget waterfall</h3><p>Instead of one number ("under 3 seconds"), the budget is allocated across every hop. Breaking it down at design time means that when the SLA is violated in production, the team knows exactly where to look — without it, debugging latency becomes archaeology.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 1.2</span><span>latency budget waterfall — 2,580ms total</span></div>
+        <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Waterfall bar chart allocating latency budget across Network 50ms, Auth 30ms, Retrieval 400ms, Generation 2000ms, and Post-processing 100ms.">
+          <g font-family="Space Grotesk" font-size="11.5" fill="var(--ink)">
+            <rect x="16" y="34" width="14" height="22" fill="var(--signal)"></rect><text x="38" y="50">Network — 50ms</text>
+            <rect x="16" y="62" width="18" height="22" fill="var(--signal)"></rect><text x="42" y="78">Auth — 30ms</text>
+            <rect x="16" y="90" width="130" height="22" fill="var(--signal)" opacity="0.75"></rect><text x="154" y="106">Retrieval — 400ms</text>
+            <rect x="16" y="118" width="440" height="22" fill="var(--warn)"></rect><text x="466" y="134">Generation — 2000ms</text>
+            <rect x="16" y="146" width="40" height="22" fill="var(--signal)" opacity="0.55"></rect><text x="64" y="162">Post-processing — 100ms</text>
+          </g>
+        </svg>
+        <figcaption>Generation dominates the budget — exactly why streaming and model-tier choice matter most in Phase 2.</figcaption>
+      </figure>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">Helicone / Langfuse</span><p>Cost modeling in a spreadsheet seeded with real provider pricing; validated post-launch.</p></div>
+        <div class="tool-item"><span class="tool-chip">Jira/Linear + ADRs</span><p>Requirements tracking plus a short markdown Architecture Decision Record — the answer, six months later, to "why didn't we just fine-tune?"</p></div>
+        <div class="tool-item"><span class="tool-chip">Little's Law + k6/Locust</span><p>Back-of-envelope throughput math on paper, validated later with real load tests.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>The "let's use an LLM" trap</h3><p>99% correct isn't acceptable for arithmetic that used to be a formula. Mitigation: require written justification any time probabilistic logic touches a compliance-sensitive computation.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>TTFT vs. throughput tension</h3><p>Streaming holds a connection open for the whole generation, straining the pool under concurrency. Mitigation: multiplexed protocols like SSE over raw long-lived sockets.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Cost model blind spots</h3><p>Agentic/retry flows have a fatter cost tail — budget on P90, not average. Output tokens, priced 3–5x higher, make prompt-only estimates look artificially cheap.</p></div>
+
+      <div class="phase-end"><span>Next</span><span class="next">Phase 02 → Architectural Decision Frameworks &amp; Model Selection</span></div>
+    </section>
+
+    <!-- ============ PHASE 2 ============ -->
+    <section class="phase" id="phase-2">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 02 / 07</span></div>
+      <h1 class="title">Architectural Decision Frameworks &amp; Model Selection</h1>
+      <p class="lede">Phase 1 told you whether to use an LLM. Phase 2 commits you to which technique and which model — and to a decision-making process you can defend later, not "we picked GPT-4 because everyone does."</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">Climb the technique ladder one rung at a time — pick the minimum viable technique that meets the NFRs, and force a justification before reaching for the next, more expensive rung.</p>
+        <div class="stat-row">
+          <div class="stat"><b>5 rungs</b><span>Prompt Eng. → RAG → GraphRAG → Fine-Tuning → RLHF/DPO</span></div>
+          <div class="stat"><b>5 axes</b><span>the decision-matrix score: freshness, specificity, latency, cost, explainability</span></div>
+        </div>
+      </div>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>Build vs. Buy, and technique selection</h3><p>"Train from scratch" is almost never right for application teams — the real decision is API vs. self-hosted OSS, hinging on data sensitivity, cost at scale, and latency control. Teams reach for fine-tuning because it feels like "real ML work," when prompt engineering or RAG would solve the actual problem more cheaply.</p></div>
+      <div class="card"><h3>Multi-model routing strategy</h3><p>Not every query deserves the most expensive, most capable model. A routing policy decides, per request, which model handles it — based on task complexity, context window, and cost target. This is a deliverable in its own right, even if implemented as a simple classifier.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 2.1</span><span>cascade model router</span></div>
+        <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a query passing through a cheap classifier that routes to a fast small model, a code-specialized model, or a frontier large model depending on complexity.">
+          <rect x="16" y="80" width="120" height="40" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="76" y="105" text-anchor="middle" font-family="Space Grotesk" font-size="12.5" fill="var(--ink)">query</text>
+          <line x1="136" y1="100" x2="196" y2="100" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a1)"></line>
+          <rect x="200" y="76" width="150" height="48" rx="2" fill="var(--signal-bg)" stroke="var(--signal)" stroke-width="1.5"></rect>
+          <text x="275" y="96" text-anchor="middle" font-family="Space Grotesk" font-size="12" font-weight="600" fill="var(--signal-ink)">cheap classifier</text>
+          <text x="275" y="112" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">complexity tier?</text>
+          <line x1="350" y1="90" x2="420" y2="30" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+          <line x1="350" y1="100" x2="420" y2="100" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+          <line x1="350" y1="112" x2="420" y2="172" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+          <rect x="424" y="10" width="230" height="38" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="539" y="34" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="var(--ink)">Haiku-class — simple/short</text>
+          <rect x="424" y="80" width="230" height="38" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="539" y="104" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="var(--ink)">code-specialized model</text>
+          <rect x="424" y="152" width="230" height="38" rx="2" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"></rect>
+          <text x="539" y="176" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="var(--ink)">Opus-class — complex reasoning</text>
+        </svg>
+        <figcaption>The router itself must be cheap — a small model or non-LLM classifier — or it erases the savings it's supposed to create.</figcaption>
+      </figure>
+
+      <h2 class="section">system components &amp; topologies</h2>
+      <div class="card"><h3>The decision matrix</h3><p>Score the problem 1–5 across five axes. Static facts + tone shift → Prompt Engineering. External/frequently-changing knowledge → RAG. Multi-hop reasoning over interconnected entities → GraphRAG. Durably changing behavior or format → Fine-tuning/LoRA.</p></div>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">Claude / OpenAI / Gemini</span><p>Proprietary APIs — frontier capability, managed reliability, zero infra overhead.</p></div>
+        <div class="tool-item"><span class="tool-chip">Llama / Mistral / Qwen</span><p>Self-hosted OSS, served via vLLM, TGI, or Ray Serve — full data residency, own the ops burden.</p></div>
+        <div class="tool-item"><span class="tool-chip">LoRA / QLoRA — PEFT, Axolotl</span><p>Parameter-efficient fine-tuning, dramatically cheaper than full fine-tuning.</p></div>
+        <div class="tool-item"><span class="tool-chip">LiteLLM / OpenRouter / Martian</span><p>Model-agnostic routing gateways behind a unified API.</p></div>
+        <div class="tool-item"><span class="tool-chip">Neo4j / GraphRAG / Neptune</span><p>Graph databases and entity/relationship extraction for GraphRAG.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>RAG vs. fine-tuning confusion</h3><p>The rule of thumb worth memorizing: RAG for facts, fine-tuning for format/voice/task-specialization. Fine-tuning to "teach the model the product catalog" is almost always a RAG problem in disguise.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Vendor lock-in risk</h3><p>Hardcoding to one provider's quirks means switching later means rewriting application logic. Mitigation: abstract behind a gateway with provider-agnostic schemas.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Router misclassification</h3><p>A router sending a complex query to a cheap model doesn't error — it silently returns a worse answer. Mitigation: default to the larger model when confidence is low, and validate with shadow-routing.</p></div>
+
+      <div class="throughline">The throughline: what's the cheapest thing that actually works? Prove it before scaling.</div>
+      <div class="phase-end"><span>Next</span><span class="next">Phase 03 → Data Engineering, Vectorization &amp; Governance</span></div>
+    </section>
+
+    <!-- ============ PHASE 3 ============ -->
+    <section class="phase" id="phase-3">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 03 / 07</span></div>
+      <h1 class="title">Data Engineering, Vectorization &amp; Governance</h1>
+      <p class="lede">Building the retrieval substrate that grounds the system in truth — and enforcing access control at the retrieval layer, not just the UI.</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">Most "the AI gave a wrong answer" bugs don't come from the model — they come from bad retrieval feeding it bad context. Filter access before scoring, never after.</p>
+        <div class="stat-row">
+          <div class="stat"><b>pre-filter</b><span>ACL applied inside the vector DB query, not after</span></div>
+          <div class="stat"><b>15 min</b><span>a typical documented staleness SLA</span></div>
+        </div>
+      </div>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>Ingestion — idempotent, incremental, lineage-tracked</h3><p>Idempotent: re-running the pipeline shouldn't duplicate vectors. Incremental: the whole corpus shouldn't need reprocessing on every change. Lineage-tracked: every chunk traces back to its source, version, and ingestion timestamp.</p></div>
+      <div class="card"><h3>Chunking + embedding tuned to domain structure</h3><p>A legal contract, a Slack export, and an API reference have completely different natural units of meaning — getting this wrong is one of the most common causes of vague, fragmented RAG answers.</p></div>
+      <div class="card"><h3>Hybrid retrieval, tuned for recall and precision</h3><p>Vector search alone misses exact-match cases (a SKU, an error code); keyword search alone misses semantic paraphrases. Combine both, plus graph traversal when Phase 2 calls for it.</p></div>
+
+      <h2 class="section">system components &amp; topologies</h2>
+      <div class="card"><h3>Governance enforcement point — pre-filter, not post-filter</h3><p>ACL/metadata filters apply inside the vector DB query itself, restricting which vectors are even scored — never as a step run after retrieval to strip out unauthorized results. This is the single most consequential point in the whole phase.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 3.1</span><span>pre-filter vs. post-filter</span></div>
+        <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison diagram: post-filtering retrieves top-20 results then strips unauthorized ones afterward, risking leakage; pre-filtering restricts the candidate set before scoring, so restricted documents are never retrieved at all.">
+          <text x="16" y="24" font-family="IBM Plex Mono" font-size="11" fill="var(--warn)">bad — post-filter</text>
+          <rect x="16" y="34" width="150" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="91" y="55" text-anchor="middle" font-family="Space Grotesk" font-size="11.5" fill="var(--ink)">score top-20</text>
+          <line x1="166" y1="51" x2="216" y2="51" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+          <rect x="220" y="34" width="160" height="34" rx="2" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"></rect>
+          <text x="300" y="55" text-anchor="middle" font-family="Space Grotesk" font-size="11.5" fill="var(--ink)">strip unauthorized</text>
+          <text x="400" y="55" font-family="IBM Plex Mono" font-size="10" fill="var(--warn)">← leakage risk</text>
+
+          <text x="16" y="110" font-family="IBM Plex Mono" font-size="11" fill="var(--signal)">good — pre-filter</text>
+          <rect x="16" y="120" width="150" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="91" y="141" text-anchor="middle" font-family="Space Grotesk" font-size="11.5" fill="var(--ink)">ACL filter first</text>
+          <line x1="166" y1="137" x2="216" y2="137" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+          <rect x="220" y="120" width="160" height="34" rx="2" fill="var(--signal-bg)" stroke="var(--signal)" stroke-width="1.5"></rect>
+          <text x="300" y="141" text-anchor="middle" font-family="Space Grotesk" font-size="11.5" fill="var(--ink)">score allowed only</text>
+          <text x="400" y="141" font-family="IBM Plex Mono" font-size="10" fill="var(--signal-ink)">← never in candidate set</text>
+        </svg>
+        <figcaption>Restricted documents are never retrieved, scored, or seen by the model — there's no path for leakage.</figcaption>
+      </figure>
+
+      <div class="card"><h3>Hybrid search topology</h3><p>Query → [BM25/keyword] + [dense vector] + [optional graph traversal] → fusion (RRF or cross-encoder reranker) → top-K to the model. A cross-encoder is more accurate but too slow for the whole corpus, so it only reranks the cheap first pass's top candidates.</p></div>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">Pinecone / Weaviate / Qdrant / pgvector</span><p>Vector databases — pgvector when Postgres is already running and fewer moving parts is worth it.</p></div>
+        <div class="tool-item"><span class="tool-chip">Airflow / Dagster / Unstructured.io</span><p>Ingestion orchestration and layout-aware parsing of PDFs, Word docs, HTML.</p></div>
+        <div class="tool-item"><span class="tool-chip">text-embedding-3 / Voyage / BGE / E5</span><p>Managed or self-hosted embedding models.</p></div>
+        <div class="tool-item"><span class="tool-chip">Presidio / OPA</span><p>PII masking at ingestion, and policy-as-code for ABAC rules evaluated at query time.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>Chunking is a tuning knob, not a one-time decision</h3><p>Too-small loses context; too-large dilutes the embedding. Mitigation: run chunk-size sweeps against the eval set, don't guess a number that "seemed reasonable."</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>RBAC-at-retrieval is the #1 RAG security gap</h3><p>Many teams enforce access control only at the app layer, while the vector DB has no ACL awareness — a crafted prompt can surface chunks the user shouldn't see.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>PII leakage through retrieval</h3><p>Masking a customer's name before embedding can make that chunk unfindable later. Mitigation: mask for indexing, but gate the unmasked original behind the same ABAC policy.</p></div>
+
+      <div class="phase-end"><span>Next</span><span class="next">Phase 04 → Agentic Workflows, Memory &amp; Orchestration</span></div>
+    </section>
+
+    <!-- ============ PHASE 4 ============ -->
+    <section class="phase" id="phase-4">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 04 / 07</span></div>
+      <h1 class="title">Agentic Workflows, Memory &amp; Orchestration</h1>
+      <p class="lede">Choosing an agent topology proportional to task complexity — and making tool-calling deterministic and safe.</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">Default to the simplest agent topology that could work. Every agent-to-agent handoff is a place context gets lost, latency accumulates, and cost multiplies.</p>
+        <div class="stat-row">
+          <div class="stat"><b>1 agent</b><span>the default — most production systems should live here</span></div>
+          <div class="stat"><b>N×</b><span>latency and cost multiplier for N agents in a chain</span></div>
+        </div>
+      </div>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>Topology proportional to task complexity</h3><p>"Multi-agent" sounds sophisticated and is tempting, but every hand-off is a place things degrade. Start with the simplest topology; only add agents when the task genuinely decomposes into distinct roles.</p></div>
+      <div class="card"><h3>Deterministic, safe tool-calling</h3><p>The decision to call a tool can be probabilistic, but its execution should be as deterministic and safe as any other backend operation — validated schemas, idempotent side effects.</p></div>
+      <div class="card"><h3>Short-term vs. long-term memory, kept distinct</h3><p>Short-term: coherence within a session. Long-term: preferences and recurring facts across sessions. Conflating them produces a memory system that's neither a good buffer nor a good store.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 4.1</span><span>single-agent loop vs. multi-agent orchestration</span></div>
+        <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of a single-agent ReAct loop that reasons, calls a tool, and observes in a cycle, versus a multi-agent pipeline of research, draft, review, and send stages each adding a handoff.">
+          <text x="16" y="24" font-family="IBM Plex Mono" font-size="11" fill="var(--signal)">single-agent — the default</text>
+          <circle cx="90" cy="90" r="46" fill="none" stroke="var(--signal)" stroke-width="1.5"></circle>
+          <text x="90" y="80" text-anchor="middle" font-family="Space Grotesk" font-size="11" fill="var(--ink)">reason</text>
+          <text x="90" y="94" text-anchor="middle" font-family="Space Grotesk" font-size="11" fill="var(--ink)">→ act</text>
+          <text x="90" y="108" text-anchor="middle" font-family="Space Grotesk" font-size="11" fill="var(--ink)">→ observe</text>
+
+          <text x="230" y="24" font-family="IBM Plex Mono" font-size="11" fill="var(--warn)">multi-agent — earn it</text>
+          <g font-family="Space Grotesk" font-size="10.5" fill="var(--ink)">
+            <rect x="230" y="60" width="80" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="270" y="81" text-anchor="middle">research</text>
+            <line x1="310" y1="77" x2="336" y2="77" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="340" y="60" width="80" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="380" y="81" text-anchor="middle">draft</text>
+            <line x1="420" y1="77" x2="446" y2="77" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="450" y="60" width="80" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="490" y="81" text-anchor="middle">review</text>
+            <line x1="530" y1="77" x2="556" y2="77" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="560" y="60" width="80" height="34" rx="2" fill="var(--warn-bg)" stroke="var(--warn)"></rect><text x="600" y="81" text-anchor="middle">send</text>
+          </g>
+          <text x="230" y="120" font-family="IBM Plex Mono" font-size="10" fill="var(--muted)">each arrow = a full extra LLM call + a lossy handoff</text>
+        </svg>
+        <figcaption>Escalate to multi-agent only for genuine separation-of-concerns or parallelism — never because it sounds more sophisticated.</figcaption>
+      </figure>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">LangGraph / AutoGen / CrewAI</span><p>Orchestration — state-machine or role-based conversation, or a bare Temporal/Step Functions state machine.</p></div>
+        <div class="tool-item"><span class="tool-chip">Redis / Zep / Mem0</span><p>Short-term session memory vs. dedicated long-term semantic memory stores.</p></div>
+        <div class="tool-item"><span class="tool-chip">Pydantic / Zod</span><p>Schema validation enforcing strict I/O contracts on every tool definition.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>Multi-agent overhead</h3><p>N agents ≈ N× the latency and cost of a single well-designed loop. Default single-agent; escalate only for genuine role separation or parallelism.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Runaway loops</h3><p>Infinite retries or a planner/critic ping-pong. Mitigation: hard max-iteration count and a token/cost ceiling, with a graceful hand-off to a human.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Memory pollution</h3><p>Long-term memory accumulates stale, contradictory facts. Mitigation: only persist explicitly confirmed facts, and define a conflict-resolution rule on read.</p></div>
+
+      <div class="throughline">The throughline: default to the simplest topology, and treat every added agent, memory, and tool exposure as something that has to earn its place.</div>
+      <div class="phase-end"><span>Next</span><span class="next">Phase 05 → Guardrails, Security &amp; Evaluation</span></div>
+    </section>
+
+    <!-- ============ PHASE 5 ============ -->
+    <section class="phase" id="phase-5">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 05 / 07</span></div>
+      <h1 class="title">Guardrails, Security &amp; Evaluation</h1>
+      <p class="lede">Making the system safe to expose to real users, and measurable enough to improve with confidence — in CI/CD, not ad hoc.</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">The model's context window is a new attack surface — it can be persuaded by anything in it, including a retrieved document it never should have trusted as an instruction.</p>
+        <div class="stat-row">
+          <div class="stat"><b>3 metrics</b><span>the RAG triad — faithfulness, answer relevance, context precision/recall</span></div>
+          <div class="stat"><b>0</b><span>the number of exceptions thrown by a silently misclassifying router</span></div>
+        </div>
+      </div>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>Defend against the OWASP Top 10 for LLMs</h3><p>In a traditional web app the backend logic is trusted; in an LLM system the model itself is a decision-maker persuadable by anything in its context — including a retrieved document or a tool's output.</p></div>
+      <div class="card"><h3>Real-time input/output guardrails</h3><p>A layer inspecting both what goes in and what comes out, in real time, in the request path — fast enough not to blow the Phase 1 latency budget.</p></div>
+      <div class="card"><h3>A repeatable evaluation harness in CI/CD</h3><p>Turning "does this feel better?" into a number that runs automatically on every change — without it, every prompt tweak is a gamble evaluated by vibes.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 5.1</span><span>the guardrail pipeline</span></div>
+        <svg viewBox="0 0 680 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of a request passing through an input guardrail for jailbreak, PII and toxicity, then the LLM, then an output guardrail for hallucination, toxicity, format and PII leaks, before reaching the response.">
+          <g font-family="Space Grotesk" font-size="11" fill="var(--ink)">
+            <rect x="12" y="46" width="80" height="40" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="52" y="70" text-anchor="middle">Input</text>
+            <line x1="92" y1="66" x2="120" y2="66" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="124" y="40" width="150" height="52" rx="2" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"></rect>
+            <text x="199" y="60" text-anchor="middle" font-size="10.5">input guardrail</text><text x="199" y="76" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">jailbreak / PII / toxicity</text>
+            <line x1="274" y1="66" x2="302" y2="66" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="306" y="46" width="70" height="40" rx="2" fill="var(--signal-bg)" stroke="var(--signal)" stroke-width="1.5"></rect><text x="341" y="70" text-anchor="middle">LLM</text>
+            <line x1="376" y1="66" x2="404" y2="66" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="408" y="40" width="160" height="52" rx="2" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"></rect>
+            <text x="488" y="60" text-anchor="middle" font-size="10.5">output guardrail</text><text x="488" y="76" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">hallucination / format / PII</text>
+            <line x1="568" y1="66" x2="596" y2="66" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+            <rect x="600" y="46" width="70" height="40" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="635" y="70" text-anchor="middle">Response</text>
+          </g>
+        </svg>
+        <figcaption>Guardrails run as fast, cheap classifiers — never another full LLM call stacked in series.</figcaption>
+      </figure>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">NeMo Guardrails / Llama Guard</span><p>Programmable rails and purpose-built safety classifiers.</p></div>
+        <div class="tool-item"><span class="tool-chip">Ragas / TruLens / DeepEval / promptfoo</span><p>RAG-triad eval metrics and CI-friendly prompt regression testing.</p></div>
+        <div class="tool-item"><span class="tool-chip">garak</span><p>An LLM vulnerability scanner, analogous to a security scanner for a web app.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>Guardrail latency tax</h3><p>Stacking classifier calls adds to TTFT. Mitigation: cheap deterministic checks inline, heavier LLM-based guardrails only for cases the cheap pass flags as ambiguous.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>LLM-as-Judge is not ground truth</h3><p>A judge model favors longer, more confident-sounding answers regardless of correctness. Mitigation: periodically calibrate judge scores against human-labeled sets.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Eval sets go stale</h3><p>A launch-time golden set stops representing real traffic as the corpus and users shift. Mitigation: mine production logs for hard cases and fold them in on a cadence.</p></div>
+
+      <div class="phase-end"><span>Next</span><span class="next">Phase 06 → LLMOps, Infrastructure &amp; Resilience</span></div>
+    </section>
+
+    <!-- ============ PHASE 6 ============ -->
+    <section class="phase" id="phase-6">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 06 / 07</span></div>
+      <h1 class="title">LLMOps, Infrastructure &amp; Resilience</h1>
+      <p class="lede">Operationalizing for production-scale reliability and cost control — treating prompts, models, and indexes as first-class deployable artifacts.</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">This is the phase that separates a working prototype from something that stays up at 3am when a provider has an incident.</p>
+        <div class="stat-row">
+          <div class="stat"><b>1 gateway</b><span>single point of control for every model call</span></div>
+          <div class="stat"><b>2 caches</b><span>exact-match prompt caching vs. cross-user semantic caching</span></div>
+        </div>
+      </div>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>A model gateway</h3><p>Abstracts providers, handles failover, enforces rate limits. Without it, provider-specific logic gets scattered across the codebase, and switching providers means touching every call site.</p></div>
+      <div class="card"><h3>Caching layers</h3><p>Prompt caching reuses an exact repeated prefix — cheap, precise. Semantic caching reuses an answer to a similar-but-not-identical question — more powerful, riskier.</p></div>
+      <div class="card"><h3>CI/CD for prompts, models &amp; indexes</h3><p>A prompt change is a deployment, with the same rigor as a code deployment — versioned, tested against regressions, rollback-capable.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 6.1</span><span>model gateway — five jobs</span></div>
+        <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the model gateway sitting between the application and model providers, responsible for provider routing, load balancing, automatic failover, request queueing, and centralized cost attribution.">
+          <rect x="270" y="16" width="140" height="40" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect>
+          <text x="340" y="40" text-anchor="middle" font-family="Space Grotesk" font-size="12" fill="var(--ink)">application</text>
+          <line x1="340" y1="56" x2="340" y2="80" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></line>
+          <rect x="220" y="84" width="240" height="46" rx="2" fill="var(--signal-bg)" stroke="var(--signal)" stroke-width="1.5"></rect>
+          <text x="340" y="112" text-anchor="middle" font-family="Space Grotesk" font-size="12.5" font-weight="600" fill="var(--signal-ink)">model gateway</text>
+          <g font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">
+            <text x="60" y="170">routing</text><text x="180" y="170">load-balance</text><text x="330" y="170">failover</text><text x="450" y="170">queueing</text><text x="580" y="170">cost attribution</text>
+          </g>
+          <line x1="260" y1="130" x2="90" y2="158" stroke="var(--muted)" stroke-width="1" marker-end="url(#a1)"></line>
+          <line x1="300" y1="130" x2="210" y2="158" stroke="var(--muted)" stroke-width="1" marker-end="url(#a1)"></line>
+          <line x1="340" y1="130" x2="350" y2="158" stroke="var(--muted)" stroke-width="1" marker-end="url(#a1)"></line>
+          <line x1="380" y1="130" x2="470" y2="158" stroke="var(--muted)" stroke-width="1" marker-end="url(#a1)"></line>
+          <line x1="420" y1="130" x2="600" y2="158" stroke="var(--muted)" stroke-width="1" marker-end="url(#a1)"></line>
+        </svg>
+        <figcaption>A single ingress point — the same pattern as an API gateway in microservices, behind model providers instead.</figcaption>
+      </figure>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">LiteLLM Proxy / Kong / Portkey</span><p>Gateway products, or AWS Bedrock's built-in cross-region failover for an AWS-native stack.</p></div>
+        <div class="tool-item"><span class="tool-chip">Redis + GPTCache</span><p>Exact and semantic caching, alongside native provider prompt-caching APIs.</p></div>
+        <div class="tool-item"><span class="tool-chip">GitHub Actions + promptfoo/Ragas</span><p>Eval suites as a merge gate turning Phase 5's harness into an enforced deployment gate.</p></div>
+        <div class="tool-item"><span class="tool-chip">vLLM/TGI on KServe / Ray Serve</span><p>Self-hosted serving with GPU autoscaling — or managed endpoints trading control for less ops burden.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>Failover correctness</h3><p>Failing over mid-conversation can silently change tone or safety posture. Mitigation: only failover between models validated as equivalent-tier, and log every event.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Cache staleness vs. hit rate</h3><p>Semantic caching can serve an outdated answer. Mitigation: bind TTL to the data-freshness SLA, and wire invalidation to source-update events.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Rate-limit retry storms</h3><p>Uniform retry-with-backoff can synchronize a burst right as a provider recovers. Mitigation: circuit breakers, jittered backoff, load-shedding.</p></div>
+
+      <div class="phase-end"><span>Next</span><span class="next">Phase 07 → Monitoring, Observability &amp; Feedback Loops</span></div>
+    </section>
+
+    <!-- ============ PHASE 7 ============ -->
+    <section class="phase" id="phase-7">
+      <div class="eyebrow-row"><span class="phase-ghost">Phase 07 / 07</span></div>
+      <h1 class="title">Monitoring, Observability &amp; Feedback Loops</h1>
+      <p class="lede">Closing the loop — knowing what the system is doing in production, catching degradation before users complain, feeding real signal back into evaluation.</p>
+
+      <div class="gist">
+        <span class="gist-label">the gist</span>
+        <p class="gist-line">User complaints are a lagging indicator. By the time enough people notice, a meaningful volume of degraded responses has already shipped.</p>
+        <div class="stat-row">
+          <div class="stat"><b>3 kinds</b><span>of drift — data, embedding, and output/semantic</span></div>
+          <div class="stat"><b>2 signals</b><span>explicit feedback (low volume, clear) vs. implicit (high volume, noisy)</span></div>
+        </div>
+      </div>
+
+      <h2 class="section">phase objectives</h2>
+      <div class="card"><h3>Full traceability, request by request</h3><p>Not "is it up" — but "is this individual request behaving correctly, and can I reconstruct exactly what happened when something goes wrong?"</p></div>
+      <div class="card"><h3>Detect degradation before users complain</h3><p>This is what separates reactive operations from proactive ones — catching the signal earlier than a support ticket.</p></div>
+      <div class="card"><h3>Feed real signal back into evaluation</h3><p>Without a return path, observability is just a read-only window; with it, the system actually improves over time from real usage.</p></div>
+
+      <figure class="diagram">
+        <div class="fig-head"><span>fig. 7.1</span><span>the continuous improvement flywheel</span></div>
+        <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circular flywheel diagram: production traffic generates traces and feedback, which are labeled and folded into the golden eval set, which gates CI/CD deployment, which returns to production.">
+          <circle cx="340" cy="95" r="72" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 4"></circle>
+          <g font-family="Space Grotesk" font-size="11.5" fill="var(--ink)">
+            <rect x="290" y="10" width="100" height="34" rx="2" fill="var(--signal-bg)" stroke="var(--signal)"></rect><text x="340" y="32" text-anchor="middle">Production</text>
+            <rect x="440" y="78" width="110" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="495" y="100" text-anchor="middle">Trace + feedback</text>
+            <rect x="290" y="146" width="100" height="34" rx="2" fill="var(--paper-raised)" stroke="var(--rule)"></rect><text x="340" y="168" text-anchor="middle">Golden eval set</text>
+            <rect x="130" y="78" width="110" height="34" rx="2" fill="var(--warn-bg)" stroke="var(--warn)"></rect><text x="185" y="100" text-anchor="middle">CI/CD gate</text>
+          </g>
+          <path d="M 390,25 A 72,72 0 0,1 470,90" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></path>
+          <path d="M 495,112 A 72,72 0 0,1 388,164" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></path>
+          <path d="M 292,163 A 72,72 0 0,1 190,112" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></path>
+          <path d="M 187,78 A 72,72 0 0,1 292,26" fill="none" stroke="var(--muted)" stroke-width="1.3" marker-end="url(#a1)"></path>
+        </svg>
+        <figcaption>Without the return path this is a dashboard. With it, the system gets better from real usage.</figcaption>
+      </figure>
+
+      <h2 class="section">tooling &amp; tech stack</h2>
+      <div class="tool-list">
+        <div class="tool-item"><span class="tool-chip">LangSmith / Phoenix / Langfuse</span><p>Trace/span-level observability purpose-built for LLM call chains.</p></div>
+        <div class="tool-item"><span class="tool-chip">OpenTelemetry (GenAI conventions)</span><p>Vendor-neutral instrumentation — no lock-in to one platform's SDK.</p></div>
+        <div class="tool-item"><span class="tool-chip">Arize / WhyLabs / PSI</span><p>Embedding and data drift monitoring.</p></div>
+        <div class="tool-item"><span class="tool-chip">Segment/Amplitude + Label Studio</span><p>Feedback pipelines joined to trace IDs, feeding a human-labeling queue.</p></div>
+      </div>
+
+      <h2 class="section">trade-offs &amp; challenges</h2>
+      <div class="warn-card"><h3><span class="mk"></span>Drift alerts without action paths</h3><p>An alert with no owner and no response trains people to ignore alerts. Mitigation: every drift type maps to a documented runbook with a named owner.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Feedback loop bias</h3><p>Explicit feedback overrepresents power users and the highly frustrated. Mitigation: weight implicit signals more, and run periodic blind quality sampling.</p></div>
+      <div class="warn-card"><h3><span class="mk"></span>Attribution in multi-agent systems</h3><p>Pinpointing which component caused a regression needs span-level granularity — flat request logging doesn't have the resolution.</p></div>
+
+      <div class="throughline">This phase closes the loop: drift signals and feedback feed back into Phase 5's eval set, which gates Phase 6's CI/CD deployments, which are observed again here.</div>
+      <div class="phase-end"><span>Next</span><span class="next">Capstone → Enterprise Knowledge &amp; Action Assistant</span></div>
+    </section>
+
+    <!-- ============ CAPSTONE ============ -->
+    <section class="phase" id="capstone">
+      <div class="eyebrow-row"><span class="phase-ghost cs">Capstone</span></div>
+      <h1 class="title">Enterprise Knowledge &amp; Action Assistant</h1>
+      <p class="lede">Where everything from Phases 1–7 gets applied to one concrete system, so the decisions can be seen interlocking rather than existing as seven separate frameworks.</p>
+
+      <div class="gist">
+        <span class="gist-label">the scenario</span>
+        <p class="gist-line">One assistant, three execution paths: RBAC-scoped document Q&amp;A (RAG), live data lookups via SQL tool-calling, and real workflow triggers — forcing every phase's decisions to interact with each other.</p>
+      </div>
+
+      <h2 class="section">applying the seven phases</h2>
+      <div class="cs-map">
+        <div class="p">01</div><div class="d"><strong>Classification &amp; NFRs.</strong> Document Q&amp;A is genuinely probabilistic; "what's my PTO balance" is a deterministic lookup wearing conversational clothing. Three execution paths, not one pipeline — RAG tolerates TTFT &lt; 800ms, SQL lookups need p95 &lt; 2s.</div>
+        <div class="p">02</div><div class="d"><strong>Routing &amp; tiering.</strong> A router classifies intent into knowledge_query / data_query / action_trigger. RAG gets a mid-tier model; SQL/action get a fast, cheap model built for structure; cross-domain questions escalate to the largest model.</div>
+        <div class="p">03</div><div class="d"><strong>Retrieval &amp; governance.</strong> Documents are ACL-tagged per source system. Pre-filter RBAC means a Sales employee can't surface HR salary data — those chunks are never candidates in the first place.</div>
+        <div class="p">04</div><div class="d"><strong>Orchestration.</strong> A LangGraph orchestrator with three nodes maps to the three intents. SQL runs under a read-only role; workflow writes are idempotent and pause for human confirmation before executing.</div>
+        <div class="p">05</div><div class="d"><strong>Guardrails.</strong> SQL calls pass through an allow-list guardrail against the known schema. RAG answers run a faithfulness check before returning. Workflow triggers get logged as high-risk spans regardless of guardrail pass/fail.</div>
+        <div class="p">06</div><div class="d"><strong>Infrastructure.</strong> The gateway sits in front of the router with equivalence-validated failover. Semantic caching applies only to the knowledge path — SQL/action answers are user-specific and never cached across users.</div>
+        <div class="p">07</div><div class="d"><strong>Observability.</strong> Full OTel tracing per step. Faithfulness scoring runs on 100% of RAG responses at this volume — not sampled. Thumbs-down feedback routes to human review and folds into the golden eval set weekly.</div>
+      </div>
+
+      <div class="schematic">
+        <div class="fig-head"><span>fig. cs.1</span><span>end-to-end pipeline topology</span></div>
+        <pre>Employee (UI) ── HTTPS ──▶ API Gateway (AuthN/AuthZ) ──▶ Intent Router
+                                                              │
+                              ┌───────────────────────────────┼───────────────────────────────┐
+                              ▼                               ▼                               ▼
+                     RAG Retriever Node              SQL Tool-Calling Node           Workflow Trigger Node
+                     hybrid search + RBAC filter      read-only role + schema         idempotent + confirmation
+                              │                               │                               │
+                              ▼                               ▼                               ▼
+                     Vector DB (ACL-tagged)          Live DB (read replica)          Workflow Engine (Temporal)
+                              └───────────────────────────────┴───────────────────────────────┘
+                                                              ▼
+                                                       Model Gateway
+                                             failover · prompt + semantic cache
+                                                              ▼
+                                              LLM (routed by complexity tier)
+                                                              ▼
+                                                     Output Guardrails
+                                            faithfulness · PII/toxicity · format
+                                                              ▼
+                                                    Response → Employee
+                                                              ▼
+                                            Observability &amp; Feedback Loop ──▶ back into Phase 5 eval set</pre>
+        <div class="cap">Three execution paths converge on shared gateway, guardrail, and observability infrastructure — built once, reused by every path.</div>
+      </div>
+
+      <h2 class="section">why this holds up under interview scrutiny</h2>
+      <p>A staff-level interviewer isn't scoring whether a vector DB box and an LLM box got drawn. They're checking whether every arrow can be explained — why the SQL path hits a replica, why RBAC filtering happens inside the vector DB query, why workflow triggers pause for confirmation while RAG answers don't. Each is a specific failure mode from one of the seven phases; the diagram is a compressed record of seven phases' worth of "here's what goes wrong, and here's the decision that prevents it."</p>
+
+      <div class="phase-end"><span>End</span><span class="next">devwithabhinav.in · AI System Design &amp; SDLC</span></div>
+
+      <div class="cta-block">
+        <div class="cta-eyebrow">get in touch</div>
+        <h3>Open to senior/lead remote roles</h3>
+        <p>Especially where enterprise .NET meets AI agent engineering — reach out, or see the Microsoft Agent Framework build this playbook draws on.</p>
+        <div class="cta-row">
+          <a class="primary" href="mailto:devwithabhinav@gmail.com">Email me</a>
+          <a class="secondary" href="https://github.com/devwithabhinav/AIEngineeringWithDotNet">View the MAF repo ↗</a>
+          <a class="secondary" href="../profile/">Back to full profile ↗</a>
+        </div>
+      </div>
+    </section>
+
+    </div>
+  </main>
+</div>
+
+<footer class="pagefoot">mockup — design system applied across all 7 phases + capstone</footer>
+
+<script>
+(function(){
+  try {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.phase-link'));
+    var sections = links.map(function(l){ return document.getElementById(l.dataset.target); });
+    function setActive(id){
+      links.forEach(function(l){ l.classList.toggle('active', l.dataset.target === id); });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      sections.forEach(function(s){ if (s) io.observe(s); });
+    }
+    setActive('phase-1');
+  } catch (e) { /* no-op: nav highlight is a progressive enhancement */ }
+})();
+</script>
+
+</body>
+</html>
