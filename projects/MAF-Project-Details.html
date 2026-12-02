@@ -1,27 +1,127 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agentic .NET Assistant — MAF Project | DevWithAbhinav</title><meta name="description" content="A hands-on Microsoft Agent Framework project in .NET, covering tools, RAG, workflows, and production engineering."><link rel="stylesheet" href="../assets/css/site.css"><link rel="stylesheet" href="../assets/css/navigation.css"><link rel="icon" type="image/png" href="../assets/images/logo.png"><link rel="apple-touch-icon" href="../assets/images/logo.png"><link rel="stylesheet" href="../assets/css/logo.css"></head><body><header class="shared-site-header"><div class="shared-header-inner"><a class="shared-site-brand" href="../"><img class="site-logo" src="../assets/images/logo.png" alt="" width="44" height="44"><span>DevWithAbhinav</span></a><nav class="shared-site-nav" aria-label="Main navigation"><a href="../">Home</a><a href="../#projects">Project</a><a href="../#blog">Blog</a></nav></div></header><div class="wrap"><main class="prose"><span class="eyebrow">Hands-on project · Microsoft Agent Framework</span><h1>Agentic .NET Assistant</h1><div class="project-block">
-      <span class="status">in progress · phase 6 of 7</span>
-      <h3>Agentic .NET Assistant</h3>
-      <p>A structured, phase-by-phase build covering the full AI agent lifecycle in .NET — from a raw LLM call to a production-shaped agent service — using Microsoft Agent Framework (MAF). Runs on the Gemini API via a community IChatClient adapter, so the whole build needs no Azure or OpenAI subscription.</p>
-      <ul>
-        <li><strong>Foundations —</strong> a console app calling <code>IChatClient.GetResponseAsync</code> directly against Gemini with token-by-token streaming, before bringing in any framework, to understand the raw mechanics first.</li>
-        <li><strong>Core agent skills —</strong> <code>AIAgent</code> instances with custom C# tool methods (function/tool calling), structured JSON output deserialized into typed C# records, and multi-turn history via MAF's session/thread abstraction.</li>
-        <li><strong>MAF architecture —</strong> refactored into a DI-registered service inside ASP.NET Core behind a <code>/chat</code> endpoint, with middleware logging every tool call and token count, and sessions persisted to SQLite so conversations survive a restart.</li>
-        <li><strong>RAG —</strong> documents ingested into a vector store, a <code>TextSearchProvider</code> context provider grounding answers in retrieved passages, with inline citations back to source documents.</li>
-        <li><strong>Multi-agent workflows —</strong> a researcher/writer pipeline wired as an explicit MAF workflow graph, with a human-in-the-loop approval gate before any irreversible action.</li>
-        <li><strong>Tool ecosystem &amp; security —</strong> tools sourced from an external Model Context Protocol (MCP) server instead of hand-rolled integrations, with input validation and least-privilege scoping against prompt-injection risk.</li>
-        <li><strong>Production engineering (current phase) —</strong> OpenTelemetry tracing via Jaeger/.NET Aspire, a 10–20 prompt evaluation suite, and a multi-stage Dockerfile with secrets injected via environment variables.</li>
-      </ul>
-      <div class="chips">
-        <span class="chip">C#</span>
-        <span class="chip">ASP.NET Core</span>
-        <span class="chip">Microsoft Agent Framework</span>
-        <span class="chip">Microsoft.Extensions.AI</span>
-        <span class="chip">RAG</span>
-        <span class="chip">MCP</span>
-        <span class="chip">Docker</span>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agentic .NET Assistant — MAF Project | DevWithAbhinav</title>
+    <meta
+      name="description"
+      content="A hands-on Microsoft Agent Framework project in .NET, covering tools, RAG, workflows, and production engineering."
+    />
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <link rel="stylesheet" href="../assets/css/navigation.css" />
+    <link rel="icon" type="image/png" href="../assets/images/logo.png" />
+    <link rel="apple-touch-icon" href="../assets/images/logo.png" />
+    <link rel="stylesheet" href="../assets/css/logo.css" />
+  </head>
+  <body>
+    <header class="shared-site-header">
+      <div class="shared-header-inner">
+        <a class="shared-site-brand" href="../"
+          ><img
+            class="site-logo"
+            src="../assets/images/logo.png"
+            alt=""
+            width="44"
+            height="44"
+          /><span>DevWithAbhinav</span></a
+        >
+        <nav class="shared-site-nav" aria-label="Main navigation">
+          <a href="../">Home</a><a href="../#projects">Project</a
+          ><a href="../#blog">Blog</a>
+        </nav>
       </div>
-      <p style="margin-top:16px;">
-        <a href="https://github.com/devwithabhinav/AIEngineeringWithDotNet" target="_blank" rel="noopener">View the repository on GitHub</a>
-      </p>
+    </header>
+    <div class="wrap">
+      <main class="prose">
+        <span class="eyebrow"
+          >Hands-on project · Microsoft Agent Framework</span
+        >
+        <h1>Agentic .NET Assistant</h1>
+        <div class="project-block">
+          <span class="status">in progress · phase 6 of 7</span>
+          <h3>Agentic .NET Assistant</h3>
+          <p>
+            A structured, phase-by-phase build covering the full AI agent
+            lifecycle in .NET — from a raw LLM call to a production-shaped agent
+            service — using Microsoft Agent Framework (MAF). Runs on the Gemini
+            API via a community IChatClient adapter, so the whole build needs no
+            Azure or OpenAI subscription.
+          </p>
+          <ul>
+            <li>
+              <strong>Foundations —</strong> a console app calling
+              <code>IChatClient.GetResponseAsync</code> directly against Gemini
+              with token-by-token streaming, before bringing in any framework,
+              to understand the raw mechanics first.
+            </li>
+            <li>
+              <strong>Core agent skills —</strong>
+              <code>AIAgent</code> instances with custom C# tool methods
+              (function/tool calling), structured JSON output deserialized into
+              typed C# records, and multi-turn history via MAF's session/thread
+              abstraction.
+            </li>
+            <li>
+              <strong>MAF architecture —</strong> refactored into a
+              DI-registered service inside ASP.NET Core behind a
+              <code>/chat</code> endpoint, with middleware logging every tool
+              call and token count, and sessions persisted to SQLite so
+              conversations survive a restart.
+            </li>
+            <li>
+              <strong>RAG —</strong> documents ingested into a vector store, a
+              <code>TextSearchProvider</code> context provider grounding answers
+              in retrieved passages, with inline citations back to source
+              documents.
+            </li>
+            <li>
+              <strong>Multi-agent workflows —</strong> a researcher/writer
+              pipeline wired as an explicit MAF workflow graph, with a
+              human-in-the-loop approval gate before any irreversible action.
+            </li>
+            <li>
+              <strong>Tool ecosystem &amp; security —</strong> tools sourced
+              from an external Model Context Protocol (MCP) server instead of
+              hand-rolled integrations, with input validation and
+              least-privilege scoping against prompt-injection risk.
+            </li>
+            <li>
+              <strong>Production engineering (current phase) —</strong>
+              OpenTelemetry tracing via Jaeger/.NET Aspire, a 10–20 prompt
+              evaluation suite, and a multi-stage Dockerfile with secrets
+              injected via environment variables.
+            </li>
+          </ul>
+          <div class="chips">
+            <span class="chip">C#</span>
+            <span class="chip">ASP.NET Core</span>
+            <span class="chip">Microsoft Agent Framework</span>
+            <span class="chip">Microsoft.Extensions.AI</span>
+            <span class="chip">RAG</span>
+            <span class="chip">MCP</span>
+            <span class="chip">Docker</span>
+          </div>
+          <p style="margin-top: 16px">
+            <a
+              href="https://github.com/devwithabhinav/AIEngineeringWithDotNet"
+              target="_blank"
+              rel="noopener"
+              >View the repository on GitHub</a
+            >
+          </p>
+        </div>
+        <h2>Related reading</h2>
+        <p>
+          <a href="../blog/ai-system-design.html">AI System Design Concepts</a>
+        </p>
+        <p>
+          <a href="../blog/production-execution-lifecycle.html"
+            >Production Execution Lifecycle</a
+          >
+        </p>
+      </main>
+      <footer><a href="../#projects">All projects →</a></footer>
     </div>
-  <h2>Related reading</h2><p><a href="../blog/ai-system-design.html">AI System Design Concepts</a></p><p><a href="../blog/production-execution-lifecycle.html">Production Execution Lifecycle</a></p></main><footer><a href="../#projects">All projects →</a></footer></div></body></html>
+  </body>
+</html>
